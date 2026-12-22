@@ -18,7 +18,9 @@ fail() { echo "license check FAILED: $*" >&2; exit 1; }
 [[ "$(sha256sum third_party/MPL-2.0.txt | awk '{print $1}')" == "$MPL_SHA" ]] \
   || fail "third_party/MPL-2.0.txt does not match the pinned MPL-2.0 text"
 
-EXPECTED_OSL="Makefile
+EXPECTED_OSL=".github/workflows/ci.yml
+.github/workflows/codeql.yml
+Makefile
 boot/embed.S
 boot/loader.c
 kernel/acpi/acpi.ha
@@ -47,13 +49,15 @@ kernel/text/text.ha
 kernel/ui/ui.ha
 kernel/x86/native.s
 kernel/x86/x86.ha
+tools/check-iso.sh
 tools/check-license.sh
 tools/enroll-secureboot-vars.sh
 tools/make-keys.sh
 tools/setup-toolchain.sh"
 
 ACTUAL_OSL="$(grep -l 'SPDX-License-Identifier: OSL-3.0' Makefile boot/loader.c boot/embed.S \
-  $(find kernel -type f ! -name font.ha) tools/*.sh | LC_ALL=C sort)"
+  $(find kernel -type f ! -name font.ha) $(find .github/workflows -type f -name '*.yml') \
+  tools/*.sh | LC_ALL=C sort)"
 [[ "$ACTUAL_OSL" == "$EXPECTED_OSL" ]] || {
   echo "Expected OSL-3.0 files:" >&2; echo "$EXPECTED_OSL" >&2
   echo "Actual OSL-3.0 files:" >&2; echo "$ACTUAL_OSL" >&2

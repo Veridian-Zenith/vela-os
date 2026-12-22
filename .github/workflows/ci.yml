@@ -1,3 +1,6 @@
+# Copyright (C) 2026 Vela OS contributors
+# Licensed under the Open Software License version 3.0 (OSL-3.0).
+# SPDX-License-Identifier: OSL-3.0
 name: Build
 
 on:
@@ -10,13 +13,18 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build and license check
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
@@ -25,7 +33,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             ca-certificates clang curl dosfstools lld mtools openssl \
-            sbsigntool xorriso zstd
+            ovmf qemu-system-x86 sbsigntool xorriso zstd
 
       - name: Check license layout
         run: ./tools/check-license.sh
@@ -36,8 +44,37 @@ jobs:
       - name: Build kernel, loader, ESP and ISO
         run: make image
 
-      - name: Verify final artifacts
+      - name: Verify signed loader
+        run: sbverify --cert build/keys/db.crt build/BOOTX64.SIGNED.EFI
+
+      - name: Verify single-ESP ISO
+        run: ./tools/check-iso.sh build/vela.iso
+
+      - name: Verify no-op rebuild
+        run: make image
+
+      - name: Boot smoke test (headless OVMF)
         run: |
-          sbverify --cert build/keys/db.crt build/BOOTX64.SIGNED.EFI
-          test "$(xorriso -indev build/vela.iso -find 2>/dev/null | wc -l)" -eq 3
-          make image
+          cp /usr/share/OVMF/OVMF_VARS_4M.fd /tmp/OVMF_VARS.fd
+          qemu-system-x86_64 -machine q35 -m 512M -smp 1 \
+            -drive if=pflash,format=raw,unit=0,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+            -drive if=pflash,format=raw,unit=1,file=/tmp/OVMF_VARS.fd \
+            -cdrom build/vela.iso -display none -serial file:/tmp/vela-serial.log \
+            -no-reboot >/dev/null 2>&1 &
+          qpid=$!
+          ok=0
+          for _ in $(seq 1 90); do
+            if grep -q 'entering desktop event loop' /tmp/vela-serial.log 2>/dev/null; then
+              ok=1
+              break
+            fi
+            if ! kill -0 "$qpid" 2>/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          kill "$qpid" 2>/dev/null || true
+          wait "$qpid" 2>/dev/null || true
+          tr -d '\r' < /tmp/vela-serial.log
+          test "$ok" -eq 1
+          ! grep -q 'PANIC' /tmp/vela-serial.log

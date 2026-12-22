@@ -113,6 +113,13 @@ make run             # boot build/vela.iso with OVMF and a GTK window
 make run-secureboot  # boot with OVMF Secure Boot + enrolled lab keys
 ```
 
+CI (`.github/workflows/ci.yml`) runs the license check, stages the pinned
+toolchain, builds the image, verifies the signed loader and single-ESP ISO,
+runs a headless OVMF boot smoke test, and checks that a second `make image`
+is a no-op. CodeQL (`.github/workflows/codeql.yml`) scans the C loader and
+the GitHub Actions workflows; CodeQL has no Hare or assembly extractor, so the
+Hare kernel is covered by compilation and the license check, not CodeQL.
+
 Build outputs:
 
 | Path | What it is |
@@ -132,8 +139,8 @@ the kernel ELF) and the signed loader 325,568 bytes (~318 KiB). The ISO is
 EFI boot image (`/esp.img`) plus the boot catalog and ISO metadata, with no
 second copy. It is a CD-ROM El Torito image only, not a hybrid disk image;
 USB boot needs a separate FAT ESP/stick path. The isolated toolchain binaries
-are about 2 MiB in total (`hare`
-1,498,464 bytes, `harec` 359,264 bytes, `qbe` 286,544 bytes).
+are about 2 MiB in total: `hare` 1,498,464 bytes, `harec` 359,264 bytes and
+`qbe` 286,544 bytes.
 
 `tools/setup-toolchain.sh` downloads the exact Arch Linux x86_64 packages for
 Hare 0.26.3-1, harec 0.26.3-1 and QBE 1.3-1 from `archive.archlinux.org` and
@@ -290,7 +297,7 @@ These are the checks actually run during this build; details are in the docs:
   by `No bootable option or device was found`.
 - Licensing check: `LICENSE` matches the unmodified SPDX OSL-3.0 text
   (SHA-256 `9329b26bc40104b49da35be76b7e972dada9f2561ca19d17aed4801bf5e1623c`),
-  `tools/check-license.sh` passes, 33 project source/build files carry the
+  `tools/check-license.sh` passes, 36 project source/build files carry the
   OSL-3.0 notice and SPDX identifier, 8 copied Hare runtime files keep
   MPL-2.0, and `third_party/font8x8` stays public domain. `cat license` in
   the terminal showed the OSL-3.0 ramfs text in the earlier licensing rebuild.

@@ -878,7 +878,7 @@ socket, framebuffer dumps converted to PNG):
   commands (8-slot ring);
 - `bench` output about 666 MiB/s and 3.56 cycles/byte in one earlier 1600x900
   QEMU run (not a native hardware measurement);
-- license check passes (33 OSL-3.0 project files, 8 MPL-2.0 runtime files,
+- license check passes (36 OSL-3.0 project files, 8 MPL-2.0 runtime files,
   public-domain font8x8); serial logs show no unexpected panic/abort during
   normal, Secure Boot and high-memory boots.
 
