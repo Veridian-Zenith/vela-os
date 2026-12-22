@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and license check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ca-certificates clang curl dosfstools lld mtools openssl \
+            sbsigntool xorriso zstd
+
+      - name: Check license layout
+        run: ./tools/check-license.sh
+
+      - name: Stage pinned toolchain
+        run: make toolchain
+
+      - name: Build kernel, loader, ESP and ISO
+        run: make image
+
+      - name: Verify final artifacts
+        run: |
+          sbverify --cert build/keys/db.crt build/BOOTX64.SIGNED.EFI
+          test "$(xorriso -indev build/vela.iso -find 2>/dev/null | wc -l)" -eq 3
+          make image

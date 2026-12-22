@@ -1,0 +1,44 @@
+Vela OS NOTICE
+
+Project code, documentation and images
+--------------------------------------
+Copyright (C) 2026 Vela OS contributors
+Licensed under the Open Software License version 3.0 (OSL-3.0).
+
+The full OSL-3.0 text is in LICENSE. Unless a file says otherwise, all
+Vela-authored source files, build files, documentation and docs/screenshot.png
+are licensed under OSL-3.0. OSL-3.0 is a copyleft license: distributed copies
+and derivative works must stay under OSL-3.0, and External Deployment (making
+the work available to others, including over a network) counts as distribution.
+
+Copied Hare runtime files (MPL-2.0)
+-----------------------------------
+These files under kernel/rt are copied from the Hare 0.26.3 runtime and stay
+under the Mozilla Public License 2.0 (MPL-2.0), as their SPDX headers state:
+
+  ensure.ha, heap.ha, malloc.ha, memcpy.ha, memfunc_ptr.ha, memmove.ha,
+  memset.ha, strcmp.ha
+
+They are not relicensed under OSL-3.0. The MPL-2.0 text is in
+third_party/MPL-2.0.txt. MPL-2.0 is file-level copyleft: modifications to
+those files stay under MPL-2.0, and their source is available in this
+repository. The compiled kernel combines these MPL-2.0 files with Vela's
+OSL-3.0 files; the source for both is provided together in this repository.
+
+Public-domain font
+------------------
+third_party/font8x8/font8x8_basic.h and its README are public domain
+(Daniel Hepper). kernel/gfx/font.ha is a table converted from that font and
+remains public domain.
+
+Build tools (not part of the project)
+-------------------------------------
+tools/setup-toolchain.sh downloads pinned build tools into .toolchain/:
+QBE 1.3 (MIT), harec 0.26.3 (GPL-3.0-only), and Hare 0.26.3 (MPL-2.0 AND
+GPL-3.0-only, per Arch package metadata). They are build-time tools and are
+not redistributed in this repository or the boot image.
+
+Linux driver references
+-----------------------
+Linux kernel drivers are GPL-2.0. Do not copy them into this OSL-3.0 project.
+Use them only as behavioural documentation and write independent code.

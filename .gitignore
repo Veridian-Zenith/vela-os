@@ -1,0 +1,14 @@
+# Build outputs and local tooling (never commit keys, toolchain or images)
+/build/
+/.toolchain/
+/.freebuff/
+
+# Editor and OS files
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Local test captures and images
+*.ppm
+*.iso
